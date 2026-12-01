@@ -284,6 +284,8 @@ function dialogueFacts(page) {
       index: game.dialogueState?.index ?? null,
       steps: game.dialogueState?.steps?.length ?? null,
       explicit: Boolean(step?.requiresExplicit),
+      messageKey: step?.messageKey ?? null,
+      mission: game.taskMission ?? null,
       waitingAction: game.waitingTutorialAction ?? null,
       kicker: document.getElementById('tutorial-kicker').textContent.trim(),
       title: document.getElementById('tutorial-title').textContent.trim(),
@@ -345,7 +347,9 @@ async function storyRoute(browser, { profile, language, mission, probeClicks = f
     await sleep(300);
     const first = await dialogueFacts(page);
     const mainArt = GUIDE_ART.dialogue[mission]?.main ?? GUIDE_ART.story[mission];
-    story.check(`${label}: opening dialogue shows the route's main art`, first.art === mainArt && first.artLoaded, first.art);
+    // v4.2.0: each page may have its own art in GUIDE_ART.pages, keyed by `${mission}|${messageKey}`.
+    const pageArt = (facts) => GUIDE_ART.pages?.[`${facts.mission}|${facts.messageKey}`] ?? null;
+    story.check(`${label}: opening dialogue shows its configured art`, first.art === (pageArt(first) ?? mainArt) && first.artLoaded, { art: first.art, page: `${first.mission}|${first.messageKey}` });
     // Guide lines carry the guide's name; mission briefings carry the mission title.
     story.check(`${label}: dialogue heading names the configured guide or the mission`,
       first.title.includes(expected.name) || /^MISSION\b/.test(first.title), { kicker: first.kicker, title: first.title });
@@ -387,8 +391,11 @@ async function storyRoute(browser, { profile, language, mission, probeClicks = f
       reading.check(`${label} page ${facts.index}: dialogue, text, and Continue are in view and uncovered`,
         facts.dialogInView && facts.nextInView && facts.nextOnTop && facts.messageOnTop && !facts.textClipped && !facts.horizontalOverflow,
         facts);
-      story.check(`${label} page ${facts.index}: art belongs to the configured guide`,
-        facts.artLoaded && Object.values(GUIDE_ART.dialogue[mission] ?? { main: mainArt }).concat(GUIDE_ART.story[mission]).includes(facts.art), facts.art);
+      story.check(`${label} page ${facts.index}: shows the art configured for this page`,
+        facts.artLoaded && (pageArt(facts)
+          ? facts.art === pageArt(facts)
+          : Object.values(GUIDE_ART.dialogue[mission] ?? { main: mainArt }).concat(GUIDE_ART.story[mission]).includes(facts.art)),
+        { art: facts.art, page: `${facts.mission}|${facts.messageKey}` });
       if (!longest || facts.message.length > longest.chars) {
         const { data } = await page.send('Page.captureScreenshot', { format: 'jpeg', quality: 78 });
         longest = { chars: facts.message.length, index: facts.index, data };
@@ -1056,6 +1063,8 @@ const PARTS = {
       const sources = [...new Set([
         ...Object.values(GUIDE_ART.story),
         ...Object.values(GUIDE_ART.dialogue).flatMap((set) => Object.values(set)),
+        ...Object.values(GUIDE_ART.pages ?? {}),
+        ...Object.values(GUIDE_ART.comms ?? {}),
       ])];
       const images = await page.evaluate(async (list) => {
         const sheet = document.createElement('div');
