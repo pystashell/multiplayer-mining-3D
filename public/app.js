@@ -442,8 +442,7 @@ class HoloSweeperGame {
     this.guidedTutorialStep = 0;
     this.guidedTutorialProgressSignature = null;
     this.guidedPendingAction = null;
-    this.guidedRecoveryPending = false;
-    this.guidedRecoveryRevision = null;
+    this.guidedGuessMode = false;
     this.mediumChordTipShown = false;
     this.mediumChordObjectiveActive = false;
     this.mediumChordObjectiveTarget = null;
@@ -2258,7 +2257,7 @@ class HoloSweeperGame {
     this.showGuideDialogue([
       { artKey: 'main', titleKey: 'tutorial.speaker', messageKey: 'tutorial.intro', factKey: 'tutorial.controlsNote', buttonKey: 'tutorial.next' },
       { artKey: 'neighbors', titleKey: 'tutorial.neighborsTitle', messageKey: 'tutorial.neighbors', factKey: 'tutorial.neighborsFact', buttonKey: 'tutorial.understood' },
-      { artKey: 'scan', titleKey: 'tutorial.guidedTitle', messageKey: 'tutorial.guided', factKey: 'tutorial.guidedFact', buttonKey: 'tutorial.followMe' },
+      { artKey: 'scan', titleKey: 'tutorial.guidedTitle', messageKey: 'tutorial.guided', buttonKey: 'tutorial.followMe' },
     ], { allowSkip: true, onComplete: () => this.beginGuidedTutorial() });
   }
 
@@ -2397,8 +2396,7 @@ class HoloSweeperGame {
     this.guidedTutorialStep = 0;
     this.guidedTutorialProgressSignature = null;
     this.guidedPendingAction = null;
-    this.guidedRecoveryPending = false;
-    this.guidedRecoveryRevision = null;
+    this.guidedGuessMode = false;
     this.updateGuidedTutorial(this.roomSnapshot);
   }
 
@@ -2408,8 +2406,7 @@ class HoloSweeperGame {
     this.guidedInspectExplained = false;
     this.guidedInspectLessonActive = false;
     this.guidedPendingAction = null;
-    this.guidedRecoveryPending = false;
-    this.guidedRecoveryRevision = null;
+    this.guidedGuessMode = false;
     this.guidedTutorialProgressSignature = null;
     this.guidedTutorialStep = 0;
     clearTimeout(this.guidedCorrectionTimer);
@@ -2429,15 +2426,6 @@ class HoloSweeperGame {
       return;
     }
     if (!['ready', 'playing'].includes(snapshot.phase)) return;
-    if (this.guidedRecoveryPending) {
-      const receivedFreshBoard = snapshot.phase === 'ready'
-        && snapshot.revision !== this.guidedRecoveryRevision;
-      if (!receivedFreshBoard) return;
-      this.guidedRecoveryPending = false;
-      this.guidedRecoveryRevision = null;
-      this.guidedPendingAction = null;
-      this.guidedTutorialProgressSignature = null;
-    }
     if (!snapshot.tutorialStart) return;
 
     if (this.guidedInspectLessonActive) {
@@ -2564,29 +2552,11 @@ class HoloSweeperGame {
     this.showGuidedRecoveryDialogue();
   }
 
-  reseedGuidedBeginnerBoard() {
-    if (this.guidedRecoveryPending || !this.roomClient) return;
-    this.guidedRecoveryPending = true;
-    this.guidedRecoveryRevision = this.roomSnapshot?.revision ?? null;
-    this.guidedPendingAction = null;
-    this.clearGuidedTarget();
-    this.showGuidedRecoveryDialogue();
-    this.roomClient.send({ op: 'restart', config: TASK_MISSIONS.easy })
-      .catch((error) => {
-        this.guidedRecoveryPending = false;
-        this.guidedRecoveryRevision = null;
-        if (!this.guidedTutorialActive) return;
-        this.handleRoomError(error);
-        this.showGuidedRecoveryDialogue();
-      });
-  }
-
   showGuidedRecoveryDialogue() {
     this.showGuideDialogue([{
       artKey: 'scan',
       titleKey: 'tutorial.guided.reseedTitle',
       messageKey: 'tutorial.guided.reseedMessage',
-      factKey: 'tutorial.guided.reseedFact',
       buttonKey: 'tutorial.guided.reseedButton',
     }], { onComplete: () => this.updateGuidedTutorial(this.roomSnapshot) });
   }

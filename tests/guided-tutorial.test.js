@@ -59,10 +59,10 @@ test('continuously derives and locks beginner actions to the guide’s certain s
   assert.doesNotMatch(appSource, /BEGINNER_TUTORIAL_ROUTE/);
   assert.match(appSource, /solveMinesweeperHint\(\{[\s\S]*?revealed: snapshot\.revealed[\s\S]*?flags: snapshot\.flags/);
   assert.match(appSource, /solverHint\.certainty !== 'certain'/);
-  assert.match(appSource, /reseedGuidedBeginnerBoard\(\)/);
-  assert.match(appSource, /snapshot\.phase === 'ready'[\s\S]*?snapshot\.revision !== this\.guidedRecoveryRevision/);
-  assert.match(appSource, /guidedRecoveryRevision = this\.roomSnapshot\?\.revision \?\? null/);
-  assert.match(appSource, /guidedRecoveryRevision = null;\s+if \(!this\.guidedTutorialActive\) return;/);
+  // A forced guess keeps the board: the guide explains, then any single action is allowed until a certain move exists again.
+  assert.match(appSource, /solverHint\.certainty !== 'certain'[^}]*\{\s+this\.enterGuidedGuessMode\(\);/);
+  assert.match(appSource, /if \(this\.guidedGuessMode\) return !this\.guidedPendingAction;/);
+  assert.doesNotMatch(appSource, /reseedGuidedBeginnerBoard|guidedRecoveryRevision/);
   assert.doesNotMatch(appSource, /send\(\{ op: 'restart', config: TASK_MISSIONS\.easy \}\)[\s\S]{0,300}?\.finally/);
   assert.match(appSource, /isGuidedActionAllowed\('dig', x, y, z\)/);
   assert.match(appSource, /isGuidedActionAllowed\('flag', x, y, z\)/);

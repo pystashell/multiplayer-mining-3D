@@ -94,7 +94,8 @@ test('keeps all gameplay instruction variants complete in Chinese and English', 
       const mouseCopy = translateForInput(language, key, 'mouse');
       const touchCopy = translateForInput(language, key, 'touch');
       if (language === 'zh') {
-        assert.doesNotMatch(mouseCopy, /手机|轻触|长按|双击/, `${key}.mouse mixed touch instructions`);
+        // 长按右键 / 长按数字上的右键 means holding the right mouse button, a mouse instruction.
+        assert.doesNotMatch(mouseCopy.replace(/长按(?:数字上的)?右键/g, ''), /手机|轻触|长按|双击/, `${key}.mouse mixed touch instructions`);
         assert.doesNotMatch(touchCopy, /电脑|鼠标|左键|右键|左右键/, `${key}.touch mixed mouse instructions`);
       } else {
         assert.doesNotMatch(mouseCopy, /\bmobile\b|long-press|double-tap|\btap\b/i, `${key}.mouse mixed touch instructions`);

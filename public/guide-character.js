@@ -24,23 +24,23 @@ export const GUIDE_ART = Object.freeze({
   }),
   dialogue: Object.freeze({
     easy: Object.freeze({
-      main: 'assets/guide-zero-domain-cartographer.png',
+      main: 'assets/guide/s09.webp',
       neighbors: 'assets/parallax-easy-neighbors.webp',
       scan: 'assets/parallax-easy-scan.webp',
       finish: 'assets/parallax-easy-finish.webp',
     }),
     medium: Object.freeze({
-      main: 'assets/parallax-neighbor-perspective.png',
+      main: 'assets/guide/s11.webp',
       tip: 'assets/parallax-medium-tip.webp',
       scan: 'assets/parallax-medium-scan.webp',
       inspect: 'assets/parallax-medium-inspect.webp',
       ready: 'assets/parallax-medium-ready.webp',
     }),
     hard: Object.freeze({
-      main: 'assets/parallax-final-protocol.png',
+      main: 'assets/guide/s18.webp',
     }),
     ultimate: Object.freeze({
-      main: 'assets/parallax-final-protocol.png',
+      main: 'assets/guide/s23.webp',
     }),
   }),
   // Per-page dialogue art, keyed by `${mission}|${messageKey}`. Pages without an entry fall back to dialogue[mission][artKey].

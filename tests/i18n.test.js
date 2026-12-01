@@ -42,9 +42,9 @@ test('localizes the Zero Domain brand instead of leaving English in Chinese mode
 test('uses the Sector Purge version title', () => {
   assert.equal(translate('zh', 'document.title'), `零域协议：区块清除 | ${zhGuide.name}任务`);
   assert.equal(translate('en', 'document.title'), `Zero Domain Protocol: Sector Purge | ${enGuide.codename}`);
-  assert.match(translate('zh', 'purge.tutorialMessage'), /实体孤岛.*正确标雷.*重算周围所有数字/);
+  assert.match(translate('zh', 'purge.tutorialMessage'), /实体孤岛.*正确标记.*重算周围所有数字/);
   assert.equal(translate('zh', 'purge.tutorialFact'), '错误标记不会触发区块清除。');
-  assert.match(translate('en', 'purge.tutorialMessage'), /solid island.*correctly flagged mine.*recalculate every affected clue/i);
+  assert.match(translate('en', 'purge.tutorialMessage'), /solid island.*correctly flagged.*recalculate every surrounding clue/i);
   assert.equal(translate('en', 'purge.tutorialFact'), 'Incorrect flags will not trigger Sector Purge.');
 });
 
@@ -53,12 +53,12 @@ test('explains the campaign, hidden Ultimate chapter, and independent Free Mode 
   assert.equal(translate('zh', 'settings.hardMeta'), '7x7x7 (30雷)');
   assert.equal(translate('en', 'settings.mediumMeta'), '5x5x5 (10 mines)');
   assert.equal(translate('en', 'settings.hardMeta'), '7x7x7 (30 mines)');
-  assert.match(translate('zh', 'task.hard.brief.1'), /三十个异常节点.*坐标.*漂移/);
-  assert.match(translate('en', 'task.hard.brief.1'), /thirty anomaly nodes.*coordinates.*drifting/i);
+  assert.match(translate('zh', 'task.hard.brief.1'), /七层核心矩阵.*三十个异常节点/);
+  assert.match(translate('en', 'task.hard.brief.1'), /seven-layer core matrix.*thirty anomaly nodes/i);
   assert.match(translate('zh', 'lobby.task.easyMeta'), /经典扫描/);
   assert.match(translate('zh', 'lobby.task.mediumMeta'), /孤立区块清除/);
   assert.match(translate('zh', 'lobby.task.hardMeta'), /熵域压缩/);
-  assert.match(translate('zh', 'reduction.tutorialMessage'), /7 层矩阵.*终端.*熵域压缩.*未展开方块.*直接.*消除.*重新计算.*剩余雷数/);
+  assert.match(translate('zh', 'reduction.tutorialMessage'), /7 层矩阵.*终端.*熵域压缩.*未展开方块.*异常节点.*直接.*消除.*重新计算/);
   assert.match(translate('zh', 'reduction.tutorialFact'), /左右键.*手机.*双击任意未展开方块.*已插旗方块.*无需切换.*判断错误.*自动更新.*递归展开/);
   assert.equal(translate('zh', 'lobby.task.freeplay'), '自由模式');
   assert.equal(translate('en', 'lobby.task.freeplay'), 'Free Mode');
@@ -67,9 +67,9 @@ test('explains the campaign, hidden Ultimate chapter, and independent Free Mode 
   assert.equal(translate('zh', 'lobby.task.freeplayBadge'), 'FREE MODE');
   assert.match(translate('zh', 'task.hard.complete.2'), /基础扫描.*区块清除.*熵域压缩.*导航网之外.*回声/);
   assert.match(translate('en', 'task.hard.complete.2'), /Classic Scan.*Sector Purge.*Entropy-Field Compression.*echo.*navigation grid/i);
-  assert.match(translate('zh', 'task.hard.brief.2'), /稳定窗口.*外围.*七层矩阵.*证据链.*核心/);
+  assert.match(translate('zh', 'task.hard.brief.2'), /稳定窗口.*快速收紧.*稳定住核心/);
   assert.doesNotMatch(translate('zh', 'task.hard.brief.2'), /直接.*消除|不需要插旗|左右键|双击/);
-  assert.match(translate('en', 'task.hard.brief.2'), /stability window.*perimeter.*evidence chain.*core/i);
+  assert.match(translate('en', 'task.hard.brief.2'), /stability window.*closing fast.*stabilize the core/i);
   assert.doesNotMatch(translate('en', 'task.hard.brief.2'), /remove it directly|no flag|mouse buttons|double-tap/i);
   assert.match(translate('zh', 'task.ultimate.brief.fact'), /9×9×9.*729 节点.*60 雷.*无大厅入口/);
   assert.match(translate('en', 'task.ultimate.brief.fact'), /9×9×9.*729 NODES.*60 MINES.*NO LOBBY ENTRY/i);
@@ -95,7 +95,7 @@ test('explains the campaign, hidden Ultimate chapter, and independent Free Mode 
     translate('en', 'tutorial.completionFact', { time: '01:23' }),
     'SURVEY TIME: 01:23  //  MAPPING: 100%',
   );
-  assert.match(translate('en', 'reduction.tutorialMessage'), /seven-layer matrix.*Entropy-Field Compression.*unopened cell.*remove it directly.*remaining mine counts/i);
+  assert.match(translate('en', 'reduction.tutorialMessage'), /seven-layer matrix.*Entropy-Field Compression.*unopened cell.*anomaly node.*remove it directly.*recalculate/i);
   assert.match(translate('en', 'reduction.tutorialFact'), /both mouse buttons.*double-tap any unopened cell.*flagged one.*Dig or Flag Mode.*wrong deduction.*update automatically.*zero recursively opens/i);
   assert.equal(translate('zh', 'task.hard.guide.reduceOne'), '消除一颗地雷');
   assert.match(translate('zh', 'tutorial.actionHint.reduce'), /高级任务.*消除一颗地雷.*手机端.*双击未开启格子.*电脑端.*同时按下左右键/);
@@ -173,22 +173,22 @@ test('distinguishes 3D neighbor positions from the beginner number ceiling', () 
 });
 
 test('teaches inspection once in beginner, transitions into guided reasoning, and only reminds once in medium', () => {
-  assert.match(translate('zh', 'tutorial.beginnerInspect'), /电脑.*按住右键.*手机.*长按数字.*相邻单元格.*不会挖掘或标记/);
-  assert.match(translate('zh', 'tutorial.beginnerInspectFact'), /实操.*按住数字上的右键.*手机上长按数字.*高亮.*下一步/);
+  assert.match(translate('zh', 'tutorial.beginnerInspect'), /电脑.*长按右键.*手机.*长按数字.*相邻格.*不会挖掘或标记/);
+  assert.match(translate('zh', 'tutorial.beginnerInspectFact'), /实操.*电脑长按数字上的右键.*手机长按数字.*周围单元格亮起来/);
   assert.match(translate('en', 'tutorial.beginnerInspect'), /Hold right-click.*long-press.*neighboring cell.*does not dig or flag/i);
-  assert.match(translate('zh', 'tutorial.beginnerReasoning'), /第一关.*全程.*带着你推理.*金色数字.*安全格或地雷/);
+  assert.match(translate('zh', 'tutorial.beginnerReasoning'), /第一关.*全程.*带着你推理.*金色数字.*安全格或异常格/);
   assert.match(translate('zh', 'tutorial.beginnerReasoningFact'), /金色数字.*推理依据.*青色.*挖掘.*粉色.*标记/);
-  assert.match(translate('en', 'tutorial.beginnerReasoning'), /entire first mission.*gold clues.*why the target is safe or a mine/i);
+  assert.match(translate('en', 'tutorial.beginnerReasoning'), /entire first mission.*gold clues.*why the target is safe or an anomaly cell/i);
   assert.equal(translate('zh', 'tutorial.inspectTitle'), '按住数字，查看相邻单元格');
   assert.equal(translate('en', 'tutorial.inspectTitle'), 'Hold a Number to Inspect Adjacent Cells');
-  assert.match(translate('zh', 'task.medium.upgrade.1'), /初级学过.*邻域高亮.*数字管哪些格.*看清范围/);
+  assert.match(translate('zh', 'task.medium.upgrade.1'), /初级学过.*邻域高亮.*数字管哪些格.*长按显示相邻区域/);
   assert.match(translate('zh', 'task.medium.upgrade.fact'), /右键按住数字/);
   assert.doesNotMatch(translate('zh', 'task.medium.upgrade.1'), /升级|模块|复习|实操|再试一次/);
   assert.match(translate('zh', 'tutorial.inspect'), /按住右键.*松开右键/);
-  assert.match(translate('zh', 'tutorial.actionHint.inspect'), /按住右键/);
+  assert.match(translate('zh', 'tutorial.actionHint.inspect'), /长按右键/);
   assert.match(translate('en', 'tutorial.inspect'), /Hold right-click.*release/i);
-  assert.match(translate('zh', 'task.medium.brief.2'), /问我下一步.*外围.*推理/);
-  assert.match(translate('en', 'task.medium.brief.2'), /ask me for the next move.*working inward from the edges/i);
+  assert.match(translate('zh', 'task.medium.brief.2'), /遇到困难.*找我要提示/);
+  assert.match(translate('en', 'task.medium.brief.2'), /get stuck.*ask me for a hint/i);
   assert.doesNotMatch(translate('zh', 'task.medium.brief.2'), /右键|高亮|相邻区域/);
   assert.doesNotMatch(translate('en', 'task.medium.brief.2'), /right-click|highlight|neighborhood/i);
   assert.doesNotMatch(translate('zh', 'task.medium.brief.2'), /切片/);
@@ -217,7 +217,7 @@ test('keeps slice controls localized without any proactive slice tutorial copy',
     assert.equal(translate('zh', key), key);
     assert.equal(translate('en', key), key);
   }
-  for (const key of ['tutorial.intro', 'tutorial.neighbors', 'tutorial.guided', 'tutorial.guidedFact']) {
+  for (const key of ['tutorial.intro', 'tutorial.neighbors', 'tutorial.guided']) {
     assert.doesNotMatch(translate('zh', key), /切片/);
     assert.doesNotMatch(translate('en', key), /\bslices?\b/i);
   }
@@ -358,16 +358,14 @@ test('localizes the matrix-center switch, pan gesture, and recenter action', () 
 });
 
 test('provides explicit click targets for the guided beginner board', () => {
-  assert.match(translate('zh', 'tutorial.guided'), /左键.*挖掘.*青色.*安全格.*每.*一步.*自动推理/);
-  assert.match(translate('zh', 'tutorial.guidedFact'), /全程逻辑.*随机生成.*不偷看.*不会.*猜/);
+  assert.match(translate('zh', 'tutorial.guided'), /左键.*挖掘.*青色.*安全格.*每完成一步.*带你推理/);
   assert.match(translate('zh', 'tutorial.flagMode'), /右键.*标记.*左键.*挖掘/);
   assert.equal(translate('zh', 'tutorial.guided.step', { step: 4 }), '第 4 步｜');
-  assert.match(translate('zh', 'tutorial.guided.reseedMessage'), /只能猜.*初级训练不靠运气.*保证.*连续推理/);
+  assert.match(translate('zh', 'tutorial.guided.reseedMessage'), /只能猜.*赌一把/);
   assert.match(translate('zh', 'tutorial.guided.hint.directSafe', { step: 3, total: 8, aNumber: 1, ax: 2, ay: 1, az: 1, aFlagged: 1, x: 1, y: 2, z: 1 }), /金色数字 1.*已经标出 1 个雷.*不可能再是雷.*左键挖掘/);
   assert.match(translate('zh', 'tutorial.guided.hint.compareMine', { step: 2, total: 8, aNumber: 1, ax: 2, ay: 3, az: 1, aRemaining: 1, bNumber: 2, bx: 2, by: 2, bz: 1, bRemaining: 2, x: 1, y: 1, z: 1 }), /比较|金色数字.*多缺 1 雷.*必定是雷.*右键标记/);
   assert.match(translate('en', 'tutorial.flagMode'), /right-click.*flag.*left-click.*digs/i);
-  assert.match(translate('en', 'tutorial.guidedFact'), /randomly selected.*logically solvable.*no peeking.*no guessing/i);
-  assert.match(translate('en', 'tutorial.guided.reseedMessage'), /forced guess.*does not run on luck.*continuous logical route/i);
+  assert.match(translate('en', 'tutorial.guided.reseedMessage'), /only a guess will do.*take the gamble/i);
   assert.match(translate('en', 'tutorial.guided.hint.directSafe', { step: 3, total: 8, aNumber: 1, ax: 2, ay: 1, az: 1, aFlagged: 1, x: 1, y: 2, z: 1 }), /already touches 1 flagged mines.*cannot contain another mine.*left-click/i);
 });
 
