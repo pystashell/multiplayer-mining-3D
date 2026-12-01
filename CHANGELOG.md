@@ -1,5 +1,45 @@
 # Changelog
 
+## [4.2.0] - 2026-11-30
+
+### Changed
+
+- The guide has new artwork. Every story dialogue page now shows its own
+  illustration: the campaign briefings and debriefs, the beginner tutorial,
+  the Free Mode victory screens, and the new Entropy-Field lesson. Each
+  chapter's lobby background and phone comms panel reuse one of that
+  chapter's own pages, so desktop and phone show the same picture. The
+  squad victory comms panel has its own artwork.
+- Dialogue portraits are aligned to the top, so the guide's head is never
+  cropped on short dialogue boxes.
+- Story text is revised in Chinese and English, including the beginner
+  tutorial, the Sector Purge and Entropy-Field introductions, and the
+  chapter briefings. Beginner text says "anomaly cell" instead of "mine".
+- In the beginner tutorial, the inspection step continues once the
+  neighbor highlight has been visible for 0.6 s; the player no longer has to
+  release the button first.
+- When the beginner tutorial board reaches a position that can only be
+  guessed, the guide no longer replaces the training board. She says so and
+  lets the player make the guess, then resumes guiding as soon as a certain
+  move exists again.
+
+### Added
+
+- Final Protocol teaches Entropy-Field Compression on the board: the first
+  time the revealed clues prove a cell is an anomaly, the guide explains the
+  deduction, marks the cell, and asks the player to compress it; a second
+  page follows the compression. The lesson cannot be dismissed by a pointer
+  press that was already in progress when it opened, and it is taught again
+  on every new board.
+
+### Fixed
+
+- After the campaign advances to the next chapter by itself, returning to
+  the lobby now selects that chapter. The lobby used to show chapter 01
+  while Accept Mission started the later chapter.
+- Closing a dialogue no longer flashes the chapter's main portrait while the
+  box fades out.
+
 ## [4.1.3] - 2026-10-02
 
 ### Changed

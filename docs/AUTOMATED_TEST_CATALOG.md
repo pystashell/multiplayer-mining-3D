@@ -406,12 +406,12 @@
 | [L315](../tests/i18n.test.js#L315) | `describes middle- and right-button camera drag choices in both languages` |
 | [L329](../tests/i18n.test.js#L329) | `localizes the matrix-center switch, pan gesture, and recenter action` |
 | [L360](../tests/i18n.test.js#L360) | `provides explicit click targets for the guided beginner board` |
-| [L374](../tests/i18n.test.js#L374) | `names the advanced mission Final Protocol in both languages` |
-| [L381](../tests/i18n.test.js#L381) | `localizes the dialogue backdrop dismissal hint` |
-| [L386](../tests/i18n.test.js#L386) | `uses a single rewind action for solo mission failure` |
-| [L398](../tests/i18n.test.js#L398) | `explains that a teammate ad locks the entire squad` |
-| [L404](../tests/i18n.test.js#L404) | `the first visit uses a saved language, then the browser language, even without storage` |
-| [L426](../tests/i18n.test.js#L426) | `input-specific lookups fall back to the raw key when no translation exists` |
+| [L372](../tests/i18n.test.js#L372) | `names the advanced mission Final Protocol in both languages` |
+| [L379](../tests/i18n.test.js#L379) | `localizes the dialogue backdrop dismissal hint` |
+| [L384](../tests/i18n.test.js#L384) | `uses a single rewind action for solo mission failure` |
+| [L396](../tests/i18n.test.js#L396) | `explains that a teammate ad locks the entire squad` |
+| [L402](../tests/i18n.test.js#L402) | `the first visit uses a saved language, then the browser language, even without storage` |
+| [L424](../tests/i18n.test.js#L424) | `input-specific lookups fall back to the raw key when no translation exists` |
 
 ### identity-agnostic-tests.test.js
 
@@ -452,7 +452,7 @@
 | [L18](../tests/input-mode.test.js#L18) | `lets real pointer input recalibrate hybrid devices without guessing unknown pointers` |
 | [L27](../tests/input-mode.test.js#L27) | `selects same-language input copy, replaces params, and falls back to the base key` |
 | [L40](../tests/input-mode.test.js#L40) | `keeps all gameplay instruction variants complete in Chinese and English` |
-| [L107](../tests/input-mode.test.js#L107) | `input-scoped keys only branch for the two known pointer modes` |
+| [L108](../tests/input-mode.test.js#L108) | `input-scoped keys only branch for the two known pointer modes` |
 
 ### interaction-layout.test.js
 
@@ -988,18 +988,18 @@
 
 | 源码 | 测试内容 |
 | --- | --- |
-| [L70](../tests/success-replay-ui.test.js#L70) | `Free Mode Continue Exploration starts exactly one fresh board with the current preset or custom settings` |
-| [L128](../tests/success-replay-ui.test.js#L128) | `campaign completion still advances chapters instead of using the Free Mode restart` |
-| [L145](../tests/success-replay-ui.test.js#L145) | `exposes separate solo and multiplayer replay entries plus an accessible replay HUD` |
-| [L159](../tests/success-replay-ui.test.js#L159) | `makes successful replay a prominent primary action on both completion surfaces` |
-| [L179](../tests/success-replay-ui.test.js#L179) | `offers replay only for won snapshots and routes squad wins to the modal and solo wins to the guide` |
-| [L193](../tests/success-replay-ui.test.js#L193) | `runs replay locally without sending gameplay commands and buffers authoritative snapshots while it plays` |
-| [L212](../tests/success-replay-ui.test.js#L212) | `starts from a clean visual board, locks interaction, and uses the existing reveal and purge animation paths` |
-| [L232](../tests/success-replay-ui.test.js#L232) | `pauses between replay steps, resumes explicitly, and exposes a direct exit` |
-| [L247](../tests/success-replay-ui.test.js#L247) | `finishes with replay celebration and restores the newest authoritative snapshot on completion or exit` |
-| [L265](../tests/success-replay-ui.test.js#L265) | `keeps replay independent from the hard-to-Ultimate-to-Free-Mode campaign progression` |
-| [L285](../tests/success-replay-ui.test.js#L285) | `keeps the replay controls compact on phones and removes competing mobile chrome during playback` |
-| [L301](../tests/success-replay-ui.test.js#L301) | `localizes replay entry, progress, pause, resume, exit, and completion copy in both languages` |
+| [L71](../tests/success-replay-ui.test.js#L71) | `Free Mode Continue Exploration starts exactly one fresh board with the current preset or custom settings` |
+| [L129](../tests/success-replay-ui.test.js#L129) | `campaign completion still advances chapters instead of using the Free Mode restart` |
+| [L146](../tests/success-replay-ui.test.js#L146) | `exposes separate solo and multiplayer replay entries plus an accessible replay HUD` |
+| [L160](../tests/success-replay-ui.test.js#L160) | `makes successful replay a prominent primary action on both completion surfaces` |
+| [L180](../tests/success-replay-ui.test.js#L180) | `offers replay only for won snapshots and routes squad wins to the modal and solo wins to the guide` |
+| [L194](../tests/success-replay-ui.test.js#L194) | `runs replay locally without sending gameplay commands and buffers authoritative snapshots while it plays` |
+| [L213](../tests/success-replay-ui.test.js#L213) | `starts from a clean visual board, locks interaction, and uses the existing reveal and purge animation paths` |
+| [L233](../tests/success-replay-ui.test.js#L233) | `pauses between replay steps, resumes explicitly, and exposes a direct exit` |
+| [L248](../tests/success-replay-ui.test.js#L248) | `finishes with replay celebration and restores the newest authoritative snapshot on completion or exit` |
+| [L266](../tests/success-replay-ui.test.js#L266) | `keeps replay independent from the hard-to-Ultimate-to-Free-Mode campaign progression` |
+| [L286](../tests/success-replay-ui.test.js#L286) | `keeps the replay controls compact on phones and removes competing mobile chrome during playback` |
+| [L302](../tests/success-replay-ui.test.js#L302) | `localizes replay entry, progress, pause, resume, exit, and completion copy in both languages` |
 
 ### three-api-contract.test.js
 

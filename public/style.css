@@ -2782,3 +2782,10 @@ body.replay-active #slicing-panel {
   .mobile-statusbar > div { gap: 4px; }
   .mobile-statusbar strong { font-size: 11px; }
 }
+
+/* Dialogue portraits are aligned to the top so the guide's head is never cropped. */
+.tutorial-portrait img { object-position: 58% 0%; }
+body[data-story-art="medium"] .tutorial-portrait img { object-position: 50% 0%; }
+body[data-story-art="hard"] .tutorial-portrait img,
+body[data-story-art="ultimate"] .tutorial-portrait img { object-position: 46% 0%; }
+body[data-story-art="squad"] .tutorial-portrait img { object-position: 48% 0%; }

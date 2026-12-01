@@ -48,6 +48,7 @@ function completionHarness(config, { custom = false } = {}) {
     ${sourceBetween(appSource, '  renderGuideDialogue() {', '  currentDialogueRequiresExplicitAction() {').trim()},
     ${sourceBetween(appSource, '  advanceGuideDialogue() {', '  finishGuideDialogue() {').trim()},
     ${sourceBetween(appSource, '  finishGuideDialogue() {', '  skipTutorial() {').trim()},
+    ${sourceBetween(appSource, '  deferTutorialArtReset(', '  setTutorialArt(').trim()},
     ${sourceBetween(appSource, '  startNewGame() {', '  buildGridLocal() {').trim()},
     ${sourceBetween(appSource, '  missionFromConfig(config) {', '  configMatchesMission(').trim()},
   };`)(document);
