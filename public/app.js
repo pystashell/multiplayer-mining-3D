@@ -1,12 +1,12 @@
 import * as THREE from './vendor/three-0.186.1/build/three.module.js';
 import { OrbitControls } from './vendor/three-0.186.1/examples/jsm/controls/OrbitControls.js';
-import { HybridRoomClient } from './local-room-client.js?v=4.1.3';
-import { initialLanguage, randomNickname, translateForInput } from './i18n.js?v=4.1.3';
+import { HybridRoomClient } from './local-room-client.js?v=4.2.0';
+import { initialLanguage, randomNickname, translateForInput } from './i18n.js?v=4.2.0';
 import { GUIDE_ART } from './guide-character.js';
 import {
   detectInitialInputMode,
   inputModeFromPointerType,
-} from './input-mode.js?v=4.1.3';
+} from './input-mode.js?v=4.2.0';
 import {
   interruptedGesturePatch,
   recenterCameraKeepingOffset,
@@ -14,14 +14,14 @@ import {
   shouldStartMousePan,
   shouldStartTouchPan,
   touchHoldDecision,
-} from './camera-gestures.js?v=4.1.3';
+} from './camera-gestures.js?v=4.2.0';
 import { solveMinesweeperHint } from './minesweeper-solver.js';
 import {
   chordOpportunityAt,
   findChordOpportunity,
   findNewChordOpportunity,
   isNewSuccessfulChord,
-} from './tutorial-triggers.js?v=4.1.3';
+} from './tutorial-triggers.js?v=4.2.0';
 import { chooseFloatingAxisPlacement, chooseGuidedCalloutPlacement } from './guided-callout.js';
 import {
   BOARD_ANIMATION_TIMING,
@@ -49,7 +49,7 @@ import {
   settingsWithCenterMode,
   validateControlSettings,
   wheelActionForEvent,
-} from './control-settings.js?v=4.1.3';
+} from './control-settings.js?v=4.2.0';
 import {
   SciFiMusicDirector,
   getSharedAudioContext,
@@ -59,9 +59,9 @@ import {
   persistSfxEnabled,
   persistSfxVolume,
   resumeSharedAudioContext,
-} from './soundtrack.js?v=4.1.3';
-import { MineHitSound } from './mine-hit-sound.js?v=4.1.3';
-import { installModalFocusManager } from './modal-focus.js?v=4.1.3';
+} from './soundtrack.js?v=4.2.0';
+import { MineHitSound } from './mine-hit-sound.js?v=4.2.0';
+import { installModalFocusManager } from './modal-focus.js?v=4.2.0';
 
 // The scene's colours and light levels were tuned under Three.js r150, whose
 // defaults newer releases changed: hex colours and canvas textures were used
@@ -1212,11 +1212,18 @@ class HoloSweeperGame {
     document.getElementById('lobby-modal')?.style.setProperty('--story-lobby-art', `url("${source}")`);
     const missionArt = document.getElementById('mission-art');
     if (missionArt?.getAttribute('src') !== source) missionArt?.setAttribute('src', source);
-    if (!this.dialogueState) this.setTutorialArt('main', artKey);
+    if (!this.dialogueState) this.deferTutorialArtReset('main', artKey);
   }
 
-  setTutorialArt(artKey = 'main', mission = this.taskMission) {
-    const source = GUIDE_ART.dialogue[mission]?.[artKey]
+  deferTutorialArtReset(artKey = 'main', mission = this.taskMission) {
+    clearTimeout(this.tutorialArtResetTimer);
+    this.tutorialArtResetTimer = setTimeout(() => {
+      if (!this.dialogueState) this.setTutorialArt(artKey, mission);
+    }, 300);
+  }
+
+  setTutorialArt(artKey = 'main', mission = this.taskMission, messageKey = null) {
+    const source = (messageKey && GUIDE_ART.pages?.[`${mission}|${messageKey}`]) ?? GUIDE_ART.dialogue[mission]?.[artKey]
       ?? GUIDE_ART.story[mission]
       ?? GUIDE_ART.story.easy;
     const tutorialArt = document.getElementById('tutorial-art');
@@ -1403,6 +1410,8 @@ class HoloSweeperGame {
       if (departingMode === 'squad' && departingCode) {
         document.getElementById('input-room').value = departingCode;
       }
+      this.selectTaskFlow(this.taskFlow);
+      this.selectTaskMission(this.taskMission);
       this.selectLobbyMode(departingMode);
       this.lobbyEntryRetryReady = false;
       this.setLobbyEntryPending(false);
@@ -1938,6 +1947,7 @@ class HoloSweeperGame {
     if (this.gameMode === 'solo') {
       this.maybeStartTaskExperience(snapshot);
       this.maybeShowMediumChordTip(snapshot, previous);
+      this.syncHardReduceLesson(snapshot);
     }
   }
 
@@ -2011,6 +2021,120 @@ class HoloSweeperGame {
       { artKey: 'main', titleKey: 'reduction.tutorialTitle', messageKey: 'reduction.tutorialMessage', factKey: 'reduction.tutorialFact', buttonKey: 'tutorial.next' },
       { artKey: 'main', titleKey: `task.${this.taskMission}.chapterTitle`, messageKey: `task.${this.taskMission}.brief.2`, factKey: `task.${this.taskMission}.brief.fact`, buttonKey: 'tutorial.startMission' },
     ]);
+  }
+
+  hardReduceHint(snapshot) {
+    // Use revealed clues only (the player's flags may be wrong) to find a cell that is certainly an anomaly.
+    const { config } = snapshot;
+    const hint = solveMinesweeperHint({
+      width: config.width,
+      height: config.height,
+      depth: config.depth,
+      mineCount: snapshot.remainingMineCount ?? config.mineCount,
+      phase: snapshot.phase,
+      revealed: snapshot.revealed || [],
+      flags: [],
+      excluded: snapshot.purged || [],
+      maxMs: 5,
+      preferMines: true,
+    });
+    const simple = ['direct-mine', 'subset-mine', 'cover-mine'];
+    return hint?.status === 'hint' && hint.action === 'flag' && hint.target && simple.includes(hint.rule) ? hint : null;
+  }
+
+  hardReduceLessonMessage() {
+    const hint = this.hardReduceLessonHint;
+    const reason = hint ? this.t(`reduction.lessonReason.${hint.rule}`, this.solverHintParams(hint)) : '';
+    return this.t('reduction.lessonMessage', { reason });
+  }
+
+  hardReduceLessonFact() {
+    const target = this.hardReduceLessonHint?.target;
+    return target ? this.t('reduction.lessonFact', { x: target.x + 1, y: target.y + 1, z: target.z + 1 }) : '';
+  }
+
+  showHardReduceLesson(hint) {
+    this.hardReduceLessonShown = true;
+    this.hardReduceLessonActive = true;
+    this.hardReduceLessonHint = hint;
+    this.clearSolverHint();
+    this.createSolverHintMarkers(hint);
+    this.closeMobilePanels();
+    this.showGuideDialogue([
+      {
+        artKey: 'main',
+        titleKey: 'reduction.lessonTitle',
+        messageKey: 'reduction.lessonMessage',
+        messageFn: () => this.hardReduceLessonMessage(),
+        factFn: () => this.hardReduceLessonFact(),
+        buttonKey: 'reduction.lessonButton',
+        action: 'reduce',
+        requiresExplicit: true,  // A pointer press already in progress must not dismiss the lesson the moment it opens.
+      },
+      { artKey: 'main', titleKey: 'reduction.lessonDoneTitle', messageKey: 'reduction.lessonDone', buttonKey: 'tutorial.next', requiresExplicit: true },
+    ], { onComplete: () => this.endHardReduceLesson(false) });
+  }
+
+  endHardReduceLesson(retry) {
+    if (!this.hardReduceLessonActive) return;
+    this.hardReduceLessonActive = false;
+    this.hardReduceLessonHint = null;
+    this.clearSolverHintMarkers();
+    if (retry) this.hardReduceLessonShown = false;
+    if (this.dialogueState?.steps?.some((step) => step.messageKey === 'reduction.lessonMessage')) {
+      document.getElementById('tutorial-overlay').classList.add('hidden');
+      this.dialogueState = null;
+      this.waitingTutorialAction = null;
+      this.setTutorialActionHint();
+    }
+  }
+
+  syncHardReduceLesson(snapshot) {
+    const reduced = Number(snapshot.reducedMineCount ?? 0) > 0;
+    if (this.hardReduceLessonActive) {
+      if (snapshot.phase === 'ready' || snapshot.phase === 'won' || this.taskMission !== 'hard') {
+        this.endHardReduceLesson(snapshot.phase === 'ready');
+        return;
+      }
+      if (reduced) {
+        this.clearSolverHintMarkers();
+        return;
+      }
+      if (snapshot.phase !== 'playing') return;
+      const target = this.hardReduceLessonHint?.target;
+      const same = (point) => point.x === target.x && point.y === target.y && point.z === target.z;
+      if (!target || (snapshot.revealed || []).some(same) || (snapshot.purged || []).some(same)) {
+        this.hardReduceLessonHint = this.hardReduceHint(snapshot);
+        this.clearSolverHintMarkers();
+        if (this.hardReduceLessonHint) this.createSolverHintMarkers(this.hardReduceLessonHint);
+      } else if (!this.solverHintMarker && !this.solverHint) {
+        this.createSolverHintMarkers(this.hardReduceLessonHint);
+      }
+      return;
+    }
+    clearTimeout(this.hardReduceLessonTimer);
+    if (snapshot.phase === 'ready' && this.taskMission === 'hard') this.hardReduceLessonShown = false;  // Teach again on every new board.
+    if (!this.hardReduceLessonEligible(snapshot) || !this.hardReduceHint(snapshot)) return;
+    // Wait for the reveal animation, then give the player 3 s; any new move restarts the wait.
+    const wait = Math.max(0, this.revealAnimationEndsAt - performance.now()) + 3000;
+    this.hardReduceLessonTimer = setTimeout(() => {
+      const now = this.roomSnapshot;
+      if (!now || !this.hardReduceLessonEligible(now)) return;
+      const hint = this.hardReduceHint(now);
+      if (hint) this.showHardReduceLesson(hint);
+    }, wait);
+  }
+
+  hardReduceLessonEligible(snapshot) {
+    return !this.hardReduceLessonShown
+      && this.gameMode === 'solo'
+      && this.taskFlow === 'campaign'
+      && this.taskMission === 'hard'
+      && this.taskExperienceStarted
+      && !this.dialogueState
+      && this.reductionEnabled
+      && snapshot.phase === 'playing'
+      && Number(snapshot.reducedMineCount ?? 0) === 0;
   }
 
   maybeShowMediumChordTip(snapshot, previous) {
@@ -2153,13 +2277,13 @@ class HoloSweeperGame {
       return;
     }
     const step = state.steps[state.index];
-    this.setTutorialArt(step.artKey ?? 'main');
+    this.setTutorialArt(step.artKey ?? 'main', this.taskMission, step.messageKey);
     this.setTutorialActionHint();
     document.getElementById('tutorial-kicker').textContent = this.t(step.kickerKey ?? 'tutorial.kicker');
     document.getElementById('tutorial-title').textContent = this.t(step.titleKey ?? 'tutorial.speaker');
-    document.getElementById('tutorial-message').textContent = this.t(step.messageKey);
+    document.getElementById('tutorial-message').textContent = step.messageFn ? step.messageFn() : this.t(step.messageKey);
     const fact = document.getElementById('tutorial-fact');
-    const factText = step.factText ?? (step.factKey
+    const factText = step.factFn?.() ?? step.factText ?? (step.factKey
       ? this.t(step.factKey)
       : '');
     fact.textContent = factText;
@@ -2199,7 +2323,7 @@ class HoloSweeperGame {
     document.getElementById('tutorial-overlay').classList.add('hidden');
     this.dialogueState = null;
     this.waitingTutorialAction = null;
-    this.setTutorialArt('main');
+    this.deferTutorialArtReset();
     this.setTutorialActionHint();
     onComplete?.();
   }
@@ -2210,7 +2334,7 @@ class HoloSweeperGame {
     document.getElementById('tutorial-overlay').classList.add('hidden');
     this.dialogueState = null;
     this.waitingTutorialAction = null;
-    this.setTutorialArt('main');
+    this.deferTutorialArtReset();
     this.setTutorialActionHint();
     if (this.gameMode === 'solo' && this.taskMission === 'easy') {
       this.advanceTaskMission('medium');
@@ -2404,9 +2528,10 @@ class HoloSweeperGame {
       });
 
     if (solverHint.status !== 'hint' || solverHint.certainty !== 'certain' || !solverHint.target) {
-      this.reseedGuidedBeginnerBoard();
+      this.enterGuidedGuessMode();
       return;
     }
+    this.guidedGuessMode = false;
 
     const target = {
       ...solverHint.target,
@@ -2428,6 +2553,15 @@ class HoloSweeperGame {
     }
 
     this.setGuidedTarget(target);
+  }
+
+  enterGuidedGuessMode() {
+    // When the guided board reaches a forced guess, keep the board and let the player make the guess.
+    if (this.guidedGuessMode) return;
+    this.guidedGuessMode = true;
+    this.guidedPendingAction = null;
+    this.clearGuidedTarget();
+    this.showGuidedRecoveryDialogue();
   }
 
   reseedGuidedBeginnerBoard() {
@@ -2823,6 +2957,7 @@ class HoloSweeperGame {
 
   isGuidedActionAllowed(action, x, y, z) {
     if (!this.guidedTutorialActive) return true;
+    if (this.guidedGuessMode) return !this.guidedPendingAction;
     if (this.guidedPendingAction) return false;
     const target = this.guidedTutorialTarget;
     const matches = target && target.action === action && target.x === x && target.y === y && target.z === z;
@@ -5470,6 +5605,18 @@ class HoloSweeperGame {
     }
   }
 
+  armInspectionAdvance() {
+    // During the guided inspection step, advance once the neighbor highlight has been visible for 0.6 s.
+    clearTimeout(this.inspectionAdvanceTimer);
+    if (this.waitingTutorialAction !== 'inspect') return;
+    this.inspectionAdvanceTimer = setTimeout(() => {
+      if (!this.activeHighlightCenter || this.waitingTutorialAction !== 'inspect') return;
+      this.hasInspectedNeighbors = true;
+      this.updateSoloGuide();
+      this.completeTutorialAction('inspect');
+    }, 600);
+  }
+
   startNeighborInspection(event) {
     if (this.isInteractionLocked || this.isGameOver || this.isGameWon) return false;
     const target = this.pickTwoButtonTargetAtPointer(event, {
@@ -5485,6 +5632,7 @@ class HoloSweeperGame {
     this.hoveredCell = null;
     this.highlightNeighborsOn(x, y, z);
     this.activeHighlightCenter = { x, y, z };
+    this.armInspectionAdvance();
     return true;
   }
 
@@ -5581,6 +5729,7 @@ class HoloSweeperGame {
   }
 
   clearPointerHighlights({ completeInspection = false } = {}) {
+    clearTimeout(this.inspectionAdvanceTimer);
     // Only a normal mouse/touch release commits the tutorial action. Drag,
     // chord, leave, blur, slice, and reset paths call this as a cancellation.
     const completedNeighborInspection = Boolean(this.activeHighlightCenter);
@@ -6152,6 +6301,16 @@ class HoloSweeperGame {
         })
         : this.storyT(`mission.objective.${state}`, { progress }));
     dialogue.textContent = this.storyT(`mission.dialogue.${state}`);
+    const squadWonArt = GUIDE_ART.comms?.squadWon;
+    const missionArt = document.getElementById('mission-art');
+    if (squadWonArt && missionArt) {
+      const current = missionArt.getAttribute('src');
+      if (this.gameMode === 'squad' && state === 'won') {
+        if (current !== squadWonArt) { missionArt.dataset.baseArt = current ?? ''; missionArt.setAttribute('src', squadWonArt); }
+      } else if (current === squadWonArt && missionArt.dataset.baseArt) {
+        missionArt.setAttribute('src', missionArt.dataset.baseArt);
+      }
+    }
     bar.style.width = `${progress}%`;
     this.updateSoloGuide();
     if (this.taskMission === 'hard' || this.taskMission === 'medium') {
